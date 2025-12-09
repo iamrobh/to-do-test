@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        .add-form {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .add-form input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .add-form input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .add-form button {
+            padding: 12px 25px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .add-form button:hover {
+            background: #2980b9;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .column {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+
+        .column-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .column-header h2 {
+            font-size: 16px;
+            color: #2c3e50;
+        }
+
+        .column-header .count {
+            background: #e0e0e0;
+            color: #666;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .todo .column-header { border-bottom-color: #e74c3c; }
+        .doing .column-header { border-bottom-color: #f39c12; }
+        .done .column-header { border-bottom-color: #27ae60; }
+
+        .items {
+            min-height: 100px;
+        }
+
+        .item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #e0e0e0;
+        }
+
+        .todo .item { border-left-color: #e74c3c; }
+        .doing .item { border-left-color: #f39c12; }
+        .done .item { border-left-color: #27ae60; }
+
+        .item-content {
+            margin-bottom: 10px;
+            color: #2c3e50;
+            word-break: break-word;
+        }
+
+        .item-tag {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-bottom: 10px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .item-actions button {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .item-actions button:hover {
+            opacity: 0.8;
+        }
+
+        .btn-todo {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-doing {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-done {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .empty-state {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>To-Do List</h1>
+
+        <form class="add-form" id="addForm">
+            <input type="text" id="itemInput" placeholder="What needs to be done?" required>
+            <input type="text" id="tagInput" placeholder="Tag (optional)">
+            <button type="submit">Add Item</button>
+        </form>
+
+        <div class="board">
+            <div class="column todo">
+                <div class="column-header">
+                    <h2>To-Do</h2>
+                    <span class="count" id="todoCount">0</span>
+                </div>
+                <div class="items" id="todoItems"></div>
+            </div>
+
+            <div class="column doing">
+                <div class="column-header">
+                    <h2>Doing</h2>
+                    <span class="count" id="doingCount">0</span>
+                </div>
+                <div class="items" id="doingItems"></div>
+            </div>
+
+            <div class="column done">
+                <div class="column-header">
+                    <h2>Done</h2>
+                    <span class="count" id="doneCount">0</span>
+                </div>
+                <div class="items" id="doneItems"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize items from localStorage or empty array
+        let items = JSON.parse(localStorage.getItem('todoItems')) || [];
+
+        // DOM Elements
+        const addForm = document.getElementById('addForm');
+        const itemInput = document.getElementById('itemInput');
+        const tagInput = document.getElementById('tagInput');
+        const todoItems = document.getElementById('todoItems');
+        const doingItems = document.getElementById('doingItems');
+        const doneItems = document.getElementById('doneItems');
+        const todoCount = document.getElementById('todoCount');
+        const doingCount = document.getElementById('doingCount');
+        const doneCount = document.getElementById('doneCount');
+
+        // Save items to localStorage
+        function saveItems() {
+            localStorage.setItem('todoItems', JSON.stringify(items));
+        }
+
+        // Generate unique ID
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // Create item element
+        function createItemElement(item) {
+            const div = document.createElement('div');
+            div.className = 'item';
+            div.dataset.id = item.id;
+
+            let tagHtml = '';
+            if (item.tag) {
+                tagHtml = `<span class="item-tag">${escapeHtml(item.tag)}</span>`;
+            }
+
+            let buttonsHtml = '';
+            if (item.status !== 'todo') {
+                buttonsHtml += `<button class="btn-todo" onclick="moveItem('${item.id}', 'todo')">To-Do</button>`;
+            }
+            if (item.status !== 'doing') {
+                buttonsHtml += `<button class="btn-doing" onclick="moveItem('${item.id}', 'doing')">Doing</button>`;
+            }
+            if (item.status !== 'done') {
+                buttonsHtml += `<button class="btn-done" onclick="moveItem('${item.id}', 'done')">Done</button>`;
+            }
+            buttonsHtml += `<button class="btn-delete" onclick="deleteItem('${item.id}')">Delete</button>`;
+
+            div.innerHTML = `
+                ${tagHtml}
+                <div class="item-content">${escapeHtml(item.content)}</div>
+                <div class="item-actions">${buttonsHtml}</div>
+            `;
+
+            return div;
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Render all items
+        function render() {
+            todoItems.innerHTML = '';
+            doingItems.innerHTML = '';
+            doneItems.innerHTML = '';
+
+            const todoList = items.filter(i => i.status === 'todo');
+            const doingList = items.filter(i => i.status === 'doing');
+            const doneList = items.filter(i => i.status === 'done');
+
+            todoCount.textContent = todoList.length;
+            doingCount.textContent = doingList.length;
+            doneCount.textContent = doneList.length;
+
+            if (todoList.length === 0) {
+                todoItems.innerHTML = '<div class="empty-state">No items</div>';
+            } else {
+                todoList.forEach(item => todoItems.appendChild(createItemElement(item)));
+            }
+
+            if (doingList.length === 0) {
+                doingItems.innerHTML = '<div class="empty-state">No items</div>';
+            } else {
+                doingList.forEach(item => doingItems.appendChild(createItemElement(item)));
+            }
+
+            if (doneList.length === 0) {
+                doneItems.innerHTML = '<div class="empty-state">No items</div>';
+            } else {
+                doneList.forEach(item => doneItems.appendChild(createItemElement(item)));
+            }
+        }
+
+        // Add new item
+        addForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const content = itemInput.value.trim();
+            const tag = tagInput.value.trim();
+
+            if (!content) return;
+
+            const newItem = {
+                id: generateId(),
+                content: content,
+                tag: tag,
+                status: 'todo',
+                createdAt: new Date().toISOString()
+            };
+
+            items.push(newItem);
+            saveItems();
+            render();
+
+            itemInput.value = '';
+            tagInput.value = '';
+            itemInput.focus();
+        });
+
+        // Move item to different status
+        function moveItem(id, newStatus) {
+            const item = items.find(i => i.id === id);
+            if (item) {
+                item.status = newStatus;
+                saveItems();
+                render();
+            }
+        }
+
+        // Delete item
+        function deleteItem(id) {
+            items = items.filter(i => i.id !== id);
+            saveItems();
+            render();
+        }
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>
